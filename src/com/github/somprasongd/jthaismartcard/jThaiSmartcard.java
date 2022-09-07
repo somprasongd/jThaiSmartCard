@@ -34,6 +34,7 @@ public class jThaiSmartcard {
     private final byte[] selectOldMoiCommand = ByteUtils.stoh("00A4040008A000000054480011");
     private final byte[] selectMoiCommand = ByteUtils.stoh("00A4040008A000000054480001");
     private final byte[] selectNHSOCommand = ByteUtils.stoh("00A4040008A000000054480083");
+    private final byte[] selectAdmCommand = ByteUtils.stoh("00A4040008A000000084060002");
 
     public jThaiSmartcard() {
     }
@@ -95,6 +96,15 @@ public class jThaiSmartcard {
                 channel.transmit(commands);
 
                 CardUtils.readAndfillData(card, SpecPropertyReader.getInstance().getSpecs(PersonalInfo.class), personalInfo, withPicture);
+
+                // get laserId
+                commands = new CommandAPDU(selectAdmCommand);
+
+                //transmit byte value to chanel and send value to readAnfillData method.
+                channel.transmit(commands);
+
+                String laserId = CardUtils.readLaserId(card);
+                personalInfo.setLaserId(laserId);
 
                 if (withNhso) {
                     commands = new CommandAPDU(selectNHSOCommand);

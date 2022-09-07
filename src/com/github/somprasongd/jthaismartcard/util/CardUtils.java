@@ -9,6 +9,7 @@ import com.github.somprasongd.jthaismartcard.Main;
 import com.github.somprasongd.jthaismartcard.converter.Converter;
 import com.github.somprasongd.jthaismartcard.converter.ConverterFactory;
 import com.github.somprasongd.jthaismartcard.converter.Spec;
+import com.github.somprasongd.jthaismartcard.converter.StringConverter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
@@ -146,10 +147,10 @@ public class CardUtils {
 
                     for (byte[] apduCommand : spec.getApduCommands()) {
                         CommandAPDU command = new CommandAPDU(apduCommand);
-                        //check error of bytecode.
-                        if (LOG.isLoggable(Level.FINEST)) {
-                            LOG.log(Level.INFO, "<-------{0}", ByteUtils.htos(command.getBytes()));
-                        }
+//                        //check error of bytecode.
+//                        if (LOG.isLoggable(Level.INFO)) {
+//                            LOG.log(Level.INFO, "<-------{0}", ByteUtils.htos(command.getBytes()));
+//                        }
                         //trnsmit of bytecode.
                         ResponseAPDU response = channel.transmit(command);
                         allocate.put(response.getData());
@@ -159,11 +160,11 @@ public class CardUtils {
 
                     CommandAPDU command = new CommandAPDU(spec.getApduCommands()[0]);
 
-                    //check error of bytecode.
-                    if (LOG.isLoggable(Level.FINEST)) {
-                        LOG.log(Level.INFO, "<-------{0}", ByteUtils.htos(command.getBytes()));
-                    }
-
+//                    //check error of bytecode.
+//                    if (LOG.isLoggable(Level.INFO)) {
+//                        LOG.log(Level.INFO, "<-------{0}", ByteUtils.htos(command.getBytes()));
+//                        LOG.log(Level.INFO, "<-------{0}", ByteUtils.htos(command.getData()));
+//                    }
                     //trnsmit of bytecode.
                     ResponseAPDU response = channel.transmit(command);
                     allocate.put(response.getData());
@@ -183,5 +184,28 @@ public class CardUtils {
                 }
             }
         }
+    }
+
+    public static String readLaserId(Card card) throws CardException {
+        //Call CardChanell of libary of Card.
+        CardChannel channel = card.getBasicChannel();
+
+        CommandAPDU command = new CommandAPDU(new byte[]{-128, 0, 0, 0, -128});
+
+//        //check error of bytecode.
+//        if (LOG.isLoggable(Level.INFO)) {
+//            LOG.log(Level.INFO, "<-------getBytes {0}", ByteUtils.htos(command.getBytes()));
+//            LOG.log(Level.INFO, "<-------getData {0}", ByteUtils.htos(command.getData()));
+//            LOG.log(Level.INFO, "<-------getCLA {0}", command.getCLA());
+//            LOG.log(Level.INFO, "<-------getINS {0}", command.getINS());
+//            LOG.log(Level.INFO, "<-------getNc {0}", command.getNc());
+//            LOG.log(Level.INFO, "<-------getNe {0}", command.getNe());
+//            LOG.log(Level.INFO, "<-------getP1 {0}", command.getP1());
+//            LOG.log(Level.INFO, "<-------getP2 {0}", command.getP2());
+//        }
+        //trnsmit of bytecode.
+        ResponseAPDU response = channel.transmit(command);
+        StringConverter converter = new StringConverter();
+        return converter.toObject(response.getData()).toString();
     }
 }

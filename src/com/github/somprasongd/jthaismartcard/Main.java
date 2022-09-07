@@ -26,6 +26,7 @@ public class Main {
             System.out.println(moi.getAddress());
             System.out.println(moi.getDateOfIssue());
             System.out.println(moi.getDateOfExpiry());
+            System.out.println(moi.getLaserId());
         }
         NhsoInfo nhso = moi.getNhsoInfo();
         if (nhso != null) {

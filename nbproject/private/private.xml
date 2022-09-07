@@ -2,10 +2,12 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group name="hos-ce-3">
-            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/model/PersonalInfo.java</file>
-            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/jThaiSmartcard.java</file>
-        </group>
         <group name="hos-ce"/>
+        <group name="hos-ce-3">
+            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/jThaiSmartcard.java</file>
+            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/util/CardUtils.java</file>
+            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/Main.java</file>
+            <file>file:/D:/workspaces/github/jThaiSmartCard/src/com/github/somprasongd/jthaismartcard/model/PersonalInfo.java</file>
+        </group>
     </open-files>
 </project-private>

@@ -34,6 +34,7 @@ public class PersonalInfo {
     private byte[] facesImage;
     private Address address;
     private String facesImageId;
+    private String laserId;
     private byte[] officerSignatureImage;
     private boolean oldCard = false;
     private NhsoInfo nhsoAppletInfo;
@@ -43,6 +44,14 @@ public class PersonalInfo {
     public final int CARD_UNKNOWN = 20;
     public final int CARD_ST_DP66_B = 24;
     public final int CARD_JCOP_31 = 26;
+
+    public String getLaserId() {
+        return laserId;
+    }
+
+    public void setLaserId(String laserId) {
+        this.laserId = laserId;
+    }
 
     public Address getAddress() {
         return address;
