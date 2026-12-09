@@ -1,0 +1,66 @@
+name: Release
+
+# Push a tag such as v2.0.0 (or v2.1.0-rc.1 for a pre-release) to build the jars
+# and publish them on a GitHub Release.
+#   git tag v2.0.0 && git push origin v2.0.0
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: maven
+
+      - name: Version from tag
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "Tag '$GITHUB_REF_NAME' is not a version tag (expected vMAJOR.MINOR.PATCH[-suffix])" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          case "$VERSION" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # The pom carries a -SNAPSHOT version; the tag is the source of truth for the release.
+      - name: Set project version
+        run: mvn -B -ntp versions:set -DnewVersion="${{ steps.version.outputs.version }}" -DgenerateBackupPoms=false
+
+      # Tests use an in-memory fake card: no reader or real ID card is needed.
+      # -Prelease adds the sources and javadoc jars. GPG signing is skipped here;
+      # signing is only needed when publishing to Maven Central.
+      - name: Build, test and package
+        run: mvn -B -ntp -Prelease -Dgpg.skip=true verify
+
+      - name: Checksums
+        working-directory: target
+        run: sha256sum jthaismartcard-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FLAGS=""
+          if [ "${{ steps.version.outputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" $FLAGS \
+            --title "jThaiSmartCard ${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            target/jthaismartcard-${{ steps.version.outputs.version }}.jar \
+            target/jthaismartcard-${{ steps.version.outputs.version }}-sources.jar \
+            target/jthaismartcard-${{ steps.version.outputs.version }}-javadoc.jar \
+            target/SHA256SUMS.txt

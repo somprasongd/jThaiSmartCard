@@ -1,2 +1,30 @@
-build/
-dist/
+# Maven
+target/
+dependency-reduced-pom.xml
+pom.xml.releaseBackup
+release.properties
+
+# NetBeans (legacy Ant project) - the project is built with Maven now
+nbproject/private/
+/build/
+/dist/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Never commit data read from a real ID card
+*.card
+card-dump*
