@@ -5,7 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2.0.0
+## [Unreleased] - 2.0.1
+
+### Fixed
+
+- **No card reader was found on macOS with Java 8.** Java 8 cannot locate the PC/SC framework on macOS 11
+  and later, falls back to a factory that has no readers, and the library reported "no card reader".
+  The library now sets `sun.security.smartcardio.library` to the system framework on macOS when the
+  application has not set it, before the first reader lookup. A value that the application set is
+  left alone. (1.x had the same problem; it reported the failure as an exception.)
+- When Java has no PC/SC at all (no library, or no `pcscd` on Linux), listing the readers now fails with a
+  `CardReadException` that says what to do, instead of returning an empty list.
+
+## [2.0.0] - 2026-12-09
 
 Version 2.0.0 is a rewrite of the internals and has breaking changes. Existing code that only uses
 `jThaiSmartcard` and the `model` classes keeps compiling, with deprecation warnings; see

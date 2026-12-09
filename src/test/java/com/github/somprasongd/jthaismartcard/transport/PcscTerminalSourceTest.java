@@ -264,4 +264,22 @@ class PcscTerminalSourceTest {
         assertFalse(PcscTerminalSource.isNoReaders(noService));
         assertFalse(PcscTerminalSource.isNoReaders(new CardException("list() failed")));
     }
+
+    @Test
+    void pointsJavaAtTheMacOsFrameworkOnlyOnMacWhenNothingIsConfigured() {
+        String framework = "/System/Library/Frameworks/PCSC.framework/Versions/Current/PCSC";
+        assertEquals(framework, PcscTerminalSource.macOsLibraryToSet("Mac OS X", null));
+        assertEquals(framework, PcscTerminalSource.macOsLibraryToSet("macOS", " "));
+        assertEquals(null, PcscTerminalSource.macOsLibraryToSet("Mac OS X", "/custom/libpcsc"));
+        assertEquals(null, PcscTerminalSource.macOsLibraryToSet("Windows 11", null));
+        assertEquals(null, PcscTerminalSource.macOsLibraryToSet("Linux", null));
+        assertEquals(null, PcscTerminalSource.macOsLibraryToSet(null, null));
+    }
+
+    @Test
+    void theJdkFactoryWithoutReadersIsReportedAsUnavailable() {
+        assertTrue(PcscTerminalSource.isUnavailable("None"));
+        assertFalse(PcscTerminalSource.isUnavailable("PC/SC"));
+        assertFalse(PcscTerminalSource.isUnavailable(null));
+    }
 }

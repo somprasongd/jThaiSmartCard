@@ -5,6 +5,7 @@ import com.github.somprasongd.jthaismartcard.NoCardException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.smartcardio.Card;
@@ -22,6 +23,16 @@ import javax.smartcardio.TerminalFactory;
 public final class PcscTerminalSource implements TerminalSource {
 
     private static final Logger LOG = Logger.getLogger(PcscTerminalSource.class.getName());
+
+    private static final String LIBRARY_PROPERTY = "sun.security.smartcardio.library";
+    private static final String MACOS_LIBRARY = "/System/Library/Frameworks/PCSC.framework/Versions/Current/PCSC";
+    private static final String NO_FACTORY_TYPE = "None";
+
+    static {
+        // Must happen before the first TerminalFactory lookup in the JVM: the JDK reads the property
+        // once, and falls back to a factory without any reader when it cannot find PC/SC.
+        configureMacOsLibrary();
+    }
 
     private final TerminalFactory factory;
 
@@ -53,6 +64,11 @@ public final class PcscTerminalSource implements TerminalSource {
     public List<ReaderTerminal> list() {
         try {
             TerminalFactory f = factory != null ? factory : TerminalFactory.getDefault();
+            if (isUnavailable(f.getType())) {
+                throw new CardReadException("PC/SC is not available to Java (no smart card service or library was found). "
+                        + "On macOS with Java 8 start the JVM with -D" + LIBRARY_PROPERTY + "=" + MACOS_LIBRARY
+                        + "; on Linux install pcscd and libpcsclite");
+            }
             List<CardTerminal> terminals = f.terminals().list();
             List<ReaderTerminal> result = new ArrayList<ReaderTerminal>(terminals.size());
             for (CardTerminal terminal : terminals) {
@@ -65,6 +81,37 @@ public final class PcscTerminalSource implements TerminalSource {
             }
             throw new CardReadException("Cannot list the card readers", e);
         }
+    }
+
+    /**
+     * Java 8 on macOS 11 and later cannot find the PC/SC framework by itself, because the file is no
+     * longer on the disk, and then sees no reader at all. Pointing the JDK at the framework fixes it.
+     * A value that the application set is never replaced.
+     */
+    private static void configureMacOsLibrary() {
+        try {
+            String library = macOsLibraryToSet(System.getProperty("os.name"), System.getProperty(LIBRARY_PROPERTY));
+            if (library != null) {
+                System.setProperty(LIBRARY_PROPERTY, library);
+            }
+        } catch (SecurityException e) {
+            LOG.log(Level.FINE, "Cannot set " + LIBRARY_PROPERTY, e);
+        }
+    }
+
+    /**
+     * @param osName  the {@code os.name} property, may be {@code null}
+     * @param current the current value of the library property, {@code null} if unset
+     * @return the value to set, or {@code null} to leave the property alone
+     */
+    static String macOsLibraryToSet(String osName, String current) {
+        boolean mac = osName != null && osName.toLowerCase(Locale.ROOT).startsWith("mac");
+        return mac && (current == null || current.trim().isEmpty()) ? MACOS_LIBRARY : null;
+    }
+
+    /** The JDK's factory that has no readers, used when it cannot load PC/SC. */
+    static boolean isUnavailable(String factoryType) {
+        return NO_FACTORY_TYPE.equals(factoryType);
     }
 
     /** {@code javax.smartcardio} reports "no reader plugged in" as an exception. */
